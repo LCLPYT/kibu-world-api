@@ -6,7 +6,10 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -40,7 +43,7 @@ public class WorldCommand {
 
     private LiteralArgumentBuilder<CommandSourceStack> command() {
         return literal("kibu:world")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(literal("create")
                         .then(literal("temporary")
                                 .executes(this::createTmp))
@@ -52,7 +55,7 @@ public class WorldCommand {
                                 .executes(this::loadWorld)))
                 .then(literal("tp")
                         .then(Commands.argument("id", IdentifierArgument.id())
-                                .suggests(this::worldSuggestions)
+                                .suggests(SuggestionProviders.serverOnly(this::worldSuggestions))
                                 .executes(this::tpWorld)));
     }
 
@@ -146,9 +149,7 @@ public class WorldCommand {
         return 1;
     }
 
-    private CompletableFuture<Suggestions> worldSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
-        MinecraftServer server = ctx.getSource().getServer();
-
+    private CompletableFuture<Suggestions> worldSuggestions(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
         for (var key : server.levelKeys()) {
             ServerLevel world = server.getLevel(key);
             if (world == null) continue;

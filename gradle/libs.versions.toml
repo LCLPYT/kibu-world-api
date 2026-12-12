@@ -1,11 +1,11 @@
 [versions]
-minecraft = "26.3"
-fabric-api = "0.160.5+26.3"
-fabric-loader = "0.19.5"
-fabric-loom = "1.17-SNAPSHOT"
+minecraft = "26.4"
+fabric-api = "0.169.3+26.4"
+fabric-loader = "0.20.1"
+fabric-loom = "1.19-SNAPSHOT"
 gradle-build-tools = "1.7.0"
 java = "25"
-fantasy = "0.8.3+26.3"
+fantasy = "0.8.4+26.4"
 
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "fabric-loom" }
